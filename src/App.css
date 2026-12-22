@@ -12,3 +12,14 @@
   border: 0 !important;
   display: flex !important;
 }
+
+.example {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.example p {
+  margin: 0;
+}
