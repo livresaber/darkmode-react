@@ -1,0 +1,104 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import jsonminify from 'jsonminify';
+
+// Get the directory name
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Resolve the output directory path
+const outputDir = path.resolve(__dirname, '../dist');
+const BUNDLE_NAME = 'darkmode-react-component';
+
+// Read the current package.json
+const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../package.json'), 'utf-8'));
+
+// React versions supported by the published bundle (react/jsx-runtime is external)
+const REACT_PEER_RANGE = '^18.0.0 || ^19.0.0';
+const PEERS = ['react', 'react-dom'];
+
+// Read the bare imports of the built ESM bundle and declare them as dependencies,
+// using the version ranges from the root package.json.
+function runtimeDependencies() {
+  const bundle = fs.readFileSync(path.join(outputDir, `${BUNDLE_NAME}.js`), 'utf-8');
+  const specifiers = [...bundle.matchAll(/(?<![@\w$.])(?:from|import)\s*["']([^"'./:][^"':]*)["']/g)].map((m) => m[1]);
+  const names = new Set(
+    specifiers.map((s) => (s.startsWith('@') ? s.split('/').slice(0, 2).join('/') : s.split('/')[0]))
+  );
+  const deps = {};
+  for (const name of [...names].sort()) {
+    if (PEERS.includes(name)) continue;
+    const range = pkg.dependencies?.[name];
+    if (!range) throw new Error(`Bundle imports "${name}" but it is not in package.json dependencies`);
+    deps[name] = range;
+  }
+  return deps;
+}
+
+// Modify the package.json for the dist folder
+const distPackageJson = {
+  name: pkg.name,
+  version: pkg.version,
+  author: pkg.author,
+  description: pkg.description,
+  repository: pkg.repository,
+  bugs: pkg.bugs,
+  homepage: pkg.homepage,
+  private: false,
+  type: "module",
+  keywords: pkg.keywords,
+  peerDependencies: {
+    react: REACT_PEER_RANGE,
+  },
+  // Packages the bundle imports at runtime (externalized in vite-module.config.ts)
+  dependencies: runtimeDependencies(),
+  files: [
+    'darkmode-react-component.umd.cjs',
+    'darkmode-react-component.js',
+    'darkmode-react-component.d.ts'
+  ],
+  main: "./darkmode-react-component.umd.cjs",
+  module: "./darkmode-react-component.js",
+  types: './darkmode-react-component.d.ts',
+  exports: {
+    ".": {
+      "types": "./darkmode-react-component.d.ts",
+      "import": "./darkmode-react-component.js",
+      "require": "./darkmode-react-component.umd.cjs"
+    },
+    "./package.json": "./package.json"
+  }
+};
+
+// Minify the modified package.json
+const minifiedJson = jsonminify(JSON.stringify(distPackageJson, null, 2));
+
+// Write the minified package.json to the dist folder
+fs.writeFileSync(
+  path.join(outputDir, 'package.json'),
+  minifiedJson
+);
+
+console.log('Minified dist package.json generated successfully.');
+
+// Optionally copy README
+fs.copyFileSync(path.resolve(__dirname, '../README.md'), path.join(outputDir, 'README.md'));
+console.log('README.md copied to dist.');
+
+// Optionally copy declaration file
+fs.copyFileSync(path.resolve(__dirname, '../src/darkmode-react-component.d.ts'), path.join(outputDir, 'darkmode-react-component.d.ts'));
+console.log('darkmode-react-component.d.ts copied to dist.');
+
+// Remove unnecessary files from dist
+const filesToRemove = ['favicon.ico', 'robots.txt'];
+
+filesToRemove.forEach(file => {
+  const filePath = path.join(outputDir, file);
+  if (fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath);
+    console.log(`${file} removed from dist.`);
+  } else {
+    console.warn(`${file} not found in dist, skipping removal.`);
+  }
+});

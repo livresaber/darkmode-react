@@ -26,6 +26,13 @@ Get started in seconds with npm! 🎯
 npm install --save darkmode-react-component
 ```
 
+## Compatibility
+
+| darkmode-react-component | React |
+| --- | --- |
+| 0.2.x | 18.x / 19.x (SSR-safe) |
+| ≤ 0.1.x | 17.x / 18.x |
+
 ---
 
 ## 💡 **Basic Usage**

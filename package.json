@@ -1,62 +1,69 @@
 {
   "name": "darkmode-react-component",
-  "private": false,
-  "version": "0.1.8",
+  "private": true,
+  "version": "0.2.0",
   "author": "lucasferreiralimax (https://github.com/lucasferreiralimax)",
   "bugs": {
     "url": "https://github.com/livresaber/darkmode-react/issues"
   },
   "repository": "https://github.com/livresaber/darkmode-react",
   "type": "module",
-  "files": [
-    "dist"
-  ],
-  "main": "./dist/darkmode-react-component.umd.cjs",
-  "module": "./dist/darkmode-react-component.js",
-  "types": "./dist/main.d.ts",
-  "exports": {
-    ".": {
-      "import": "./dist/darkmode-react-component.js",
-      "require": "./dist/darkmode-react-component.umd.js"
-    },
-    "./dist/style.css": "./dist/style.css"
-  },
   "scripts": {
     "dev": "vite",
     "test": "vitest",
     "build": "tsc -b && vite build",
-    "build:module": "tsc && vite build --config vite-module.config.js",
-    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "build:module": "tsc -b && vite build --config vite-module.config.ts && npm run minify && npm run dist:package",
+    "lint": "eslint src --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "e2e": "start-server-and-test 'npm run dev' :3000 'cypress open --e2e'"
+    "e2e": "start-server-and-test 'npm run dev' :3000 'cypress open --e2e'",
+    "minify": "esbuild dist/**/*.js --minify --outdir=dist --allow-overwrite",
+    "publish": "cd dist && npm publish",
+    "dist:package": "node scripts/post-build.js"
   },
   "dependencies": {
     "darkmode-react-component": "^0.1.8",
     "nucleus-react-js": "^0.0.10",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@testing-library/dom": "^10.4.0",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.2.0",
+    "@eslint/js": "^10.0.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.1",
-    "@types/jest": "^29.5.14",
-    "@types/react": "^18.3.18",
-    "@types/react-dom": "^18.3.5",
-    "@typescript-eslint/eslint-plugin": "^8.22.0",
-    "@typescript-eslint/parser": "^8.22.0",
-    "@vitejs/plugin-react": "^4.3.4",
-    "cypress": "^13.17.0",
-    "eslint": "^9.19.0",
-    "eslint-plugin-react-hooks": "^5.1.0",
-    "eslint-plugin-react-refresh": "^0.4.18",
-    "jsdom": "^25.0.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "cypress": "^16.6.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "jsonminify": "^0.4.2",
     "start-server-and-test": "^2.0.10",
-    "typescript": "^5.7.3",
-    "vite": "^5.4.14",
-    "vite-plugin-style-inject": "^0.0.1",
-    "vite-plugin-svgr": "^4.3.0",
-    "vitest": "^2.1.8"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5",
+    "vite-plugin-css-injected-by-js": "^5.0.3",
+    "vite-plugin-svgr": "^5.2.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "nucleus-react-js": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    },
+    "darkmode-react-component": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    },
+    "react-techs-logos": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    }
   }
 }
