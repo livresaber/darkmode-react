@@ -10,6 +10,7 @@ Give your application the look it deserves, day or night! 🌞🌚
 
 ## 📖 **Table of Contents**
 - [⚙️ Installation Guide](#️-installation-guide)
+- [Compatibility](#compatibility)
 - [💡 Basic Usage](#-basic-usage)
 - [⚙️ Props & Customization](#-props--customization)
 - [🎨 Style Customization](#-style-customization)
@@ -23,7 +24,7 @@ Give your application the look it deserves, day or night! 🌞🌚
 Get started in seconds with npm! 🎯
 
 ```bash
-npm install --save darkmode-react-component
+npm install darkmode-react-component
 ```
 
 ## Compatibility
@@ -32,6 +33,10 @@ npm install --save darkmode-react-component
 | --- | --- |
 | 0.2.x | 18.x / 19.x (SSR-safe) |
 | ≤ 0.1.x | 17.x / 18.x |
+
+Still on React 17? Install the previous version: `npm install darkmode-react-component@0.1.10`.
+
+Development (this repository) requires Node.js `^22.22.3 || ^24.15.0`.
 
 ---
 
@@ -102,7 +107,8 @@ body.darkmode {
 
 When you use **DarkModeReact**, the following happens:
 
-- ✅ The `body` tag gets a `.darkmode` class based on the current theme.
+- ✅ The `body` tag gets a `.darkmode` or `.lightmode` class based on the current theme.
+- 🖥️ Safe to render on the server (SSR, e.g. Next.js): `localStorage` is only read in the browser.
 - 💾 A `LocalStorage` key saves the user's theme preference, so their choice sticks even when they refresh the page!
 - 🎨 Style your app's components by targeting `.darkmode` in your stylesheets.
 
