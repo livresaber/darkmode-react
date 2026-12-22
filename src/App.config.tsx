@@ -2,6 +2,7 @@ import pkg from "../package.json";
 
 export const configApp = {
   name: "darkmode-react-component",
+  packageManagers: ['pnpm', 'yarn', 'bun'] as const,
   npm: "https://www.npmjs.com/package/darkmode-react-component",
   github: "https://github.com/livresaber/darkmode-react",
   appVersion: pkg.version,
