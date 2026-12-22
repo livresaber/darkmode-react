@@ -18,7 +18,9 @@ function DarkMode(props: Props) {
   const btnName = "btn-mode";
   const labelDark = props.labelDark || "DarkMode";
   const labelLight = props.labelLight || "LightMode";
-  const darkmode = localStorage.getItem("darkmode");
+  // Guarded so the component can be rendered on the server (SSR)
+  const darkmode =
+    typeof window !== "undefined" ? localStorage.getItem("darkmode") : null;
   const [mode, setMode] = useState(
     darkmode == null ? true : JSON.parse(darkmode)
   );
@@ -38,7 +40,7 @@ function DarkMode(props: Props) {
   return (
     <button
     data-testid={props["data-testid"] || btnName}
-      className={`${btnName} ${props.hiddenLabel && "hiddenLabel"}`}
+      className={`${btnName}${props.hiddenLabel ? " hiddenLabel" : ""}`}
       type="button"
       onClick={() => setMode(!mode)}
     >
